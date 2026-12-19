@@ -1,67 +1,85 @@
-let musicaFondo = null;
+(function () {
+    const ICONOS_LLUVIA = ["🎈", "🖤", "💜", "⚡", "💀", "✨", "🥂", "💖", "🔮", "🦋", "🕯️", "🌙"];
+    const MAX_ELEMENTOS = 110;
 
-function crearGlobos() {
-    const iconosGlobos = ['🎈', '🖤', '💜', '⚡', '💀', '✨', '🎈'];
-    setInterval(() => {
-        const globo = document.createElement('div');
-        globo.classList.add('globo');
-        globo.innerText = iconosGlobos[Math.floor(Math.random() * iconosGlobos.length)];
-        globo.style.left = Math.random() * 95 + 'vw';
-        globo.style.animationDuration = (Math.random() * 3 + 4) + 's';
-        document.body.appendChild(globo);
+    function crearElementoLluvia(inicioEnMedio) {
+        const actuales = document.querySelectorAll(".globo").length;
+        if (actuales >= MAX_ELEMENTOS) return;
 
-        setTimeout(() => {
-            globo.remove();
-        }, 8000);
-    }, 200);
-}
+        const el = document.createElement("div");
+        el.className = "globo";
+        el.textContent = ICONOS_LLUVIA[Math.floor(Math.random() * ICONOS_LLUVIA.length)];
+        el.style.left = Math.random() * 96 + "vw";
+        el.style.fontSize = (16 + Math.random() * 20) + "px";
 
-function irAPantalla2() {
-    // Reproduce el audio conectando con id="mimusica" que pusimos en el HTML
-    const musica = document.getElementById('mimusica');
-    if (musica) {
-        musica.play().catch(error => console.log("Bloqueado:", error));
+        const opacidad = (0.45 + Math.random() * 0.5).toFixed(2);
+        const inicioVh = inicioEnMedio ? (2 + Math.random() * 94) : 104;
+        const duracion = 5.5 + Math.random() * 6.5;
+
+        el.style.setProperty("--opacidad", opacidad);
+        el.style.setProperty("--inicio-y", inicioVh + "vh");
+        el.style.animationDuration = duracion + "s";
+
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), (duracion + 0.5) * 1000);
     }
 
-    document.getElementById('pantalla1').classList.add('oculta');
-    document.getElementById('pantalla2').classList.remove('oculta');
-    lanzarConfeti();
-}
-
-function irAPantalla3() {
-    document.getElementById('pantalla2').classList.add('oculta');
-    document.getElementById('pantalla3').classList.remove('oculta');
-    lanzarConfeti();
-}
-
-function irAPantalla4() {
-    document.getElementById('pantalla3').classList.add('oculta');
-    document.getElementById('pantalla4').classList.remove('oculta');
-    lanzarConfeti();
-}
-
-function irAPantalla5() {
-    document.getElementById('pantalla4').classList.add('oculta');
-    document.getElementById('pantalla5').classList.remove('oculta');
-    lanzarConfeti();
-    setTimeout(lanzarConfeti, 500);
-}
-
-function lanzarConfeti() {
-    const colores = ['#c77dff', '#7b2cbf', '#e0aaff', '#ff99c8', '#ffffff', '#240b36'];
-    for (let i = 0; i < 80; i++) {
-        const confeti = document.createElement('div');
-        confeti.classList.add('confeti');
-        confeti.style.left = Math.random() * 100 + 'vw';
-        confeti.style.top = -10 + 'px';
-        confeti.style.backgroundColor = colores[Math.floor(Math.random() * colores.length)];
-        confeti.style.animationDuration = (Math.random() * 2 + 1.5) + 's';
-        document.body.appendChild(confeti);
-
-        setTimeout(() => {
-            confeti.remove();
-        }, 3500);
+    function iniciarLluvia() {
+        for (let i = 0; i < 85; i++) {
+            setTimeout(() => crearElementoLluvia(true), i * 18);
+        }
+        setInterval(() => {
+            crearElementoLluvia(false);
+            if (Math.random() < 0.6) crearElementoLluvia(false);
+        }, 140);
     }
-}
 
-window.onload = crearGlobos;
+    function configurarMusica() {
+        const audio = document.getElementById("musica-liz") || document.getElementById("mimusica");
+        const btnMusica = document.getElementById("btn-musica");
+        const btnAbrir = document.getElementById("btn-abrir");
+
+        if (!audio) return;
+        audio.volume = 0.7;
+
+        function actualizarTexto() {
+            if (btnMusica) {
+                btnMusica.textContent = audio.paused ? "🔇 Música" : "🔊 Música";
+            }
+        }
+
+        function reproducir() {
+            audio.play().then(actualizarTexto).catch(actualizarTexto);
+        }
+
+        if (btnMusica) {
+            btnMusica.addEventListener("click", () => {
+                if (audio.paused) {
+                    reproducir();
+                } else {
+                    audio.pause();
+                    actualizarTexto();
+                }
+            });
+        }
+
+        if (btnAbrir) {
+            btnAbrir.addEventListener("click", reproducir);
+        }
+
+        // Respaldo por si el navegador bloqueó el primer intento
+        document.addEventListener("pointerdown", function primerToque() {
+            if (audio.paused && audio.currentTime === 0) {
+                reproducir();
+            }
+            document.removeEventListener("pointerdown", primerToque);
+        }, { once: true });
+
+        actualizarTexto();
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        iniciarLluvia();
+        configurarMusica();
+    });
+})();
