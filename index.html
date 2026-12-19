@@ -78,17 +78,17 @@
             gap: 12px;
             margin-top: 20px;
         }
-        .globo {
+        .globo, .confeti-extra {
             position: fixed;
             bottom: -50px;
-            font-size: 28px;
+            font-size: 26px;
             pointer-events: none;
             animation: subir linear forwards;
-            z-index: 1;
+            z-index: 10000;
         }
         @keyframes subir {
             to {
-                transform: translateY(-110vh) rotate(20deg);
+                transform: translateY(-110vh) rotate(240deg);
                 opacity: 0;
             }
         }
@@ -127,7 +127,7 @@
     <div id="pantalla1" class="pantalla">
         <h1>Para Liz 💀💜</h1>
         <p class="texto-centrado">Tengo algo muy especial que decirte y una sorpresa preparada para ti y luca...</p>
-        <button onclick="irAPantalla2()">Abrir sorpresa 🖤</button>
+        <button id="btn-abrir" type="button">Abrir sorpresa 🖤</button>
     </div>
 
     <!-- PANTALLA 2: LA CARTA -->
@@ -143,7 +143,7 @@
         
         <p class="texto-centrado"><strong>Te quiero hoy, mañana y siempre. Gracias por ser mi hermana.</strong></p>
         
-        <button onclick="irAPantalla3()">Ver tus sorpresas 🎁</button>
+        <button id="btn-sorpresas" type="button">Ver tus sorpresas 🎁</button>
     </div>
 
     <!-- PANTALLA 3: LOS LINKS (AIRBNB Y ROMA) -->
@@ -160,18 +160,18 @@
             >
                 Regresa donde fuiste feliz 🏡
             </a>
-            <button type="button" class="boton-bonus" onclick="abrirBonus()">
+            <button id="btn-bonus" type="button" class="boton-bonus">
                 Bonus ⛽🍽️
             </button>
         </div>
     </div>
 
     <!-- CUADRO FLOTANTE DE BONUS -->
-    <div id="modal-bonus" class="bonus-overlay" onclick="cerrarBonus(event)">
+    <div id="modal-bonus" class="bonus-overlay">
         <div class="bonus-card">
             <h2>¡Bonus extra! ⛽🍽️</h2>
             <p>Tendrán un bonus de <strong>150</strong> para gasolina o comida durante el viaje.</p>
-            <button type="button" onclick="cerrarBonus()">Entendido 💜</button>
+            <button id="btn-cerrar-bonus" type="button">Entendido 💜</button>
         </div>
     </div>
 
@@ -179,39 +179,85 @@
         <source src="musica.mp3.mp3" type="audio/mpeg">
     </audio>
 
-    <!-- Librería para el confeti -->
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <script>
-        function irAPantalla2() {
-            document.getElementById("pantalla1").classList.add("oculta");
-            document.getElementById("pantalla2").classList.remove("oculta");
-            const audio = document.getElementById("musica-liz");
-            if (audio) {
-                audio.play().catch(() => {});
-            }
-        }
-
-        function irAPantalla3() {
-            document.getElementById("pantalla2").classList.add("oculta");
-            document.getElementById("pantalla3").classList.remove("oculta");
+        function lanzarConfeti(cantidad) {
             if (typeof confetti === "function") {
-                confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+                confetti({
+                    particleCount: cantidad || 90,
+                    spread: 75,
+                    origin: { y: 0.6 },
+                    zIndex: 10001
+                });
+                return;
+            }
+
+            const emojis = ["🎉", "💜", "✨", "🥂", "💀"];
+            for (let i = 0; i < 22; i++) {
+                const pieza = document.createElement("div");
+                pieza.className = "confeti-extra";
+                pieza.textContent = emojis[i % emojis.length];
+                pieza.style.left = Math.random() * 100 + "vw";
+                pieza.style.animationDuration = (1.8 + Math.random() * 1.4) + "s";
+                document.body.appendChild(pieza);
+                setTimeout(() => pieza.remove(), 3400);
             }
         }
 
-        function abrirBonus() {
-            document.getElementById("modal-bonus").classList.add("activa");
-            if (typeof confetti === "function") {
-                confetti({ particleCount: 70, spread: 60, origin: { y: 0.65 } });
-            }
-        }
-
-        function cerrarBonus(event) {
+        document.addEventListener("DOMContentLoaded", function () {
+            const p1 = document.getElementById("pantalla1");
+            const p2 = document.getElementById("pantalla2");
+            const p3 = document.getElementById("pantalla3");
             const modal = document.getElementById("modal-bonus");
-            if (!event || event.target === modal || event.target.tagName === "BUTTON") {
-                modal.classList.remove("activa");
+            const audio = document.getElementById("musica-liz");
+
+            const btnAbrir = document.getElementById("btn-abrir");
+            const btnSorpresas = document.getElementById("btn-sorpresas");
+            const btnBonus = document.getElementById("btn-bonus");
+            const btnCerrarBonus = document.getElementById("btn-cerrar-bonus");
+
+            if (btnAbrir) {
+                btnAbrir.addEventListener("click", function () {
+                    p1.classList.add("oculta");
+                    p2.classList.remove("oculta");
+                    if (audio) {
+                        audio.play().catch(function () {});
+                    }
+                });
             }
-        }
+
+            if (btnSorpresas) {
+                btnSorpresas.addEventListener("click", function () {
+                    p2.classList.add("oculta");
+                    p3.classList.remove("oculta");
+                    lanzarConfeti(100);
+                });
+            }
+
+            if (btnBonus && modal) {
+                btnBonus.addEventListener("click", function () {
+                    modal.classList.add("activa");
+                    lanzarConfeti(80);
+                });
+            }
+
+            if (btnCerrarBonus && modal) {
+                btnCerrarBonus.addEventListener("click", function () {
+                    modal.classList.remove("activa");
+                });
+            }
+
+            if (modal) {
+                modal.addEventListener("click", function (event) {
+                    if (event.target === modal) {
+                        modal.classList.remove("activa");
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
     </script>
 </body>
 </html>
