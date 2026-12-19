@@ -48,7 +48,7 @@
         .texto-centrado {
             text-align: center;
         }
-        button, .boton-enlace {
+        button, .boton-enlace, .boton-sorpresa {
             background-color: #7b2cbf;
             color: white;
             border: 1px solid #c77dff;
@@ -63,10 +63,14 @@
             transition: transform 0.2s, background-color 0.2s, box-shadow 0.2s;
             box-shadow: 0 4px 15px rgba(157, 78, 221, 0.4);
         }
-        button:hover, .boton-enlace:hover {
+        button:hover, .boton-enlace:hover, .boton-sorpresa:hover {
             background-color: #9d4edd;
             transform: scale(1.04);
             box-shadow: 0 6px 20px rgba(199, 125, 255, 0.6);
+        }
+        .boton-bonus {
+            background-color: #5a189a;
+            border-color: #e0aaff;
         }
         .botones-container {
             display: flex;
@@ -87,6 +91,33 @@
                 transform: translateY(-110vh) rotate(20deg);
                 opacity: 0;
             }
+        }
+        .bonus-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(10, 5, 22, 0.78);
+            backdrop-filter: blur(6px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            z-index: 9999;
+        }
+        .bonus-overlay.activa {
+            display: flex;
+        }
+        .bonus-card {
+            background: rgba(20, 10, 35, 0.96);
+            border: 2px solid #9d4edd;
+            border-radius: 20px;
+            padding: 30px 24px;
+            max-width: 420px;
+            width: 90%;
+            box-shadow: 0 12px 40px rgba(157, 78, 221, 0.45);
+            text-align: center;
+        }
+        .bonus-card p {
+            text-align: center;
         }
     </style>
 </head>
@@ -122,18 +153,65 @@
         
         <div class="botones-container">
             <a
-  href="https://es-l.airbnb.com/rooms/1423906370160553901"
-  target="_blank"
-  rel="noopener noreferrer"
-  class="boton-sorpresa"
-> 
-
+                href="https://es-l.airbnb.com/rooms/1423906370160553901"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="boton-sorpresa"
+            >
                 Regresa donde fuiste feliz 🏡
-</a>
+            </a>
+            <button type="button" class="boton-bonus" onclick="abrirBonus()">
+                Bonus ⛽🍽️
+            </button>
         </div>
     </div>
-<audio id="musica-liz" loop preload="auto">
-  <source src="musica.mp3.mp3" type="audio/mpeg">
-</audio>
+
+    <!-- CUADRO FLOTANTE DE BONUS -->
+    <div id="modal-bonus" class="bonus-overlay" onclick="cerrarBonus(event)">
+        <div class="bonus-card">
+            <h2>¡Bonus extra! ⛽🍽️</h2>
+            <p>Tendrán un bonus de <strong>150</strong> para gasolina o comida durante el viaje.</p>
+            <button type="button" onclick="cerrarBonus()">Entendido 💜</button>
+        </div>
+    </div>
+
+    <audio id="musica-liz" loop preload="auto">
+        <source src="musica.mp3.mp3" type="audio/mpeg">
+    </audio>
+
     <!-- Librería para el confeti -->
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script>
+        function irAPantalla2() {
+            document.getElementById("pantalla1").classList.add("oculta");
+            document.getElementById("pantalla2").classList.remove("oculta");
+            const audio = document.getElementById("musica-liz");
+            if (audio) {
+                audio.play().catch(() => {});
+            }
+        }
+
+        function irAPantalla3() {
+            document.getElementById("pantalla2").classList.add("oculta");
+            document.getElementById("pantalla3").classList.remove("oculta");
+            if (typeof confetti === "function") {
+                confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+            }
+        }
+
+        function abrirBonus() {
+            document.getElementById("modal-bonus").classList.add("activa");
+            if (typeof confetti === "function") {
+                confetti({ particleCount: 70, spread: 60, origin: { y: 0.65 } });
+            }
+        }
+
+        function cerrarBonus(event) {
+            const modal = document.getElementById("modal-bonus");
+            if (!event || event.target === modal || event.target.tagName === "BUTTON") {
+                modal.classList.remove("activa");
+            }
+        }
+    </script>
+</body>
+</html>
