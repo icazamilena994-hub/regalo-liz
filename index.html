@@ -78,7 +78,15 @@
             gap: 12px;
             margin-top: 20px;
         }
-        .globo, .confeti-extra {
+        .globo {
+            position: fixed;
+            bottom: -50px;
+            font-size: 28px;
+            pointer-events: none;
+            animation: subir linear forwards;
+            z-index: 1;
+        }
+        .confeti-extra {
             position: fixed;
             bottom: -50px;
             font-size: 26px;
@@ -255,6 +263,30 @@
                 });
             }
         });
+
+        (function iniciarFondoAnimado() {
+            const fondoEmojis = ["💀", "💜", "🎈", "✨", "🥂", "🖤"];
+
+            function crearElementoFondo() {
+                const el = document.createElement("div");
+                el.className = "globo";
+                el.textContent = fondoEmojis[Math.floor(Math.random() * fondoEmojis.length)];
+                el.style.left = Math.random() * 100 + "vw";
+                el.style.fontSize = (20 + Math.random() * 18) + "px";
+                el.style.opacity = (0.35 + Math.random() * 0.55).toFixed(2);
+                const duracion = 6 + Math.random() * 6;
+                el.style.animationDuration = duracion + "s";
+                el.style.zIndex = "1";
+                document.body.appendChild(el);
+
+                setTimeout(() => el.remove(), (duracion + 0.5) * 1000);
+            }
+
+            for (let i = 0; i < 10; i++) {
+                setTimeout(crearElementoFondo, i * 350);
+            }
+            setInterval(crearElementoFondo, 900);
+        })();
     </script>
 </body>
 </html>
