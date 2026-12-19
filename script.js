@@ -1,89 +1,52 @@
-(function () {
-    const ICONOS_LLUVIA = ["🎈", "🖤", "💜", "⚡", "💀", "✨", "🥂", "💖", "🔮", "🦋", "🕯️", "🌙"];
-    const MAX_ELEMENTOS = 240;
-
-    function crearElementoLluvia(inicioEnMedio) {
-        const actuales = document.querySelectorAll(".globo").length;
-        if (actuales >= MAX_ELEMENTOS) return;
-
-        const el = document.createElement("div");
-        el.className = "globo";
-        el.textContent = ICONOS_LLUVIA[Math.floor(Math.random() * ICONOS_LLUVIA.length)];
-        el.style.left = Math.random() * 97 + "vw";
-        el.style.fontSize = (15 + Math.random() * 21) + "px";
-
-        const opacidad = (0.5 + Math.random() * 0.45).toFixed(2);
-        const inicioVh = inicioEnMedio ? (0 + Math.random() * 96) : 105;
-        // Más rápido (antes 5.5s - 12s)
-        const duracion = 2.4 + Math.random() * 3.1;
-
-        el.style.setProperty("--opacidad", opacidad);
-        el.style.setProperty("--inicio-y", inicioVh + "vh");
-        el.style.animationDuration = duracion + "s";
-
-        document.body.appendChild(el);
-        setTimeout(() => el.remove(), (duracion + 0.4) * 1000);
-    }
-
-    function iniciarLluvia() {
-        // Carga inicial fuerte desde el primer segundo
-        for (let i = 0; i < 160; i++) {
-            setTimeout(() => crearElementoLluvia(true), i * 6);
+body {
+            margin: 0;
+            padding: 16px 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a0b2e 0%, #431259 50%, #240046 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            overflow-x: hidden;
+            overflow-y: auto;
+            text-align: center;
+            color: #f3e8ff;
         }
-
-        // Ráfagas rápidas continuas
-        setInterval(() => {
-            crearElementoLluvia(false);
-            crearElementoLluvia(false);
-            if (Math.random() < 0.85) crearElementoLluvia(false);
-        }, 55);
-    }
-
-    function configurarMusica() {
-        const audio = document.getElementById("musica-liz") || document.getElementById("mimusica");
-        const btnMusica = document.getElementById("btn-musica");
-        const btnAbrir = document.getElementById("btn-abrir");
-
-        if (!audio) return;
-        audio.volume = 0.7;
-
-        function actualizarTexto() {
-            if (btnMusica) {
-                btnMusica.textContent = audio.paused ? "🔇 Música" : "🔊 Música";
+        .pantalla {
+            background: rgba(20, 10, 35, 0.92);
+            border: 2px solid #9d4edd;
+            padding: 28px 24px;
+            border-radius: 20px;
+            box-shadow: 0 10px 35px rgba(157, 78, 221, 0.35);
+            max-width: 550px;
+            width: 88%;
+            margin: auto 20px;
+            max-height: 86vh;
+            overflow-y: auto;
+            z-index: 10;
+            position: relative;
+        }
+        .globo {
+            position: fixed;
+            top: 0;
+            left: 0;
+            font-size: 34px;
+            line-height: 1;
+            pointer-events: none;
+            animation: subirDesdeVista linear forwards;
+            z-index: 5;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.25);
+        }
+        @keyframes subirDesdeVista {
+            0% {
+                transform: translateY(var(--inicio-y, 90vh)) rotate(0deg);
+                opacity: 0;
+            }
+            12% {
+                opacity: var(--opacidad, 0.95);
+            }
+            100% {
+                transform: translateY(-15vh) rotate(240deg);
+                opacity: 0;
             }
         }
-
-        function reproducir() {
-            audio.play().then(actualizarTexto).catch(actualizarTexto);
-        }
-
-        if (btnMusica) {
-            btnMusica.addEventListener("click", () => {
-                if (audio.paused) {
-                    reproducir();
-                } else {
-                    audio.pause();
-                    actualizarTexto();
-                }
-            });
-        }
-
-        if (btnAbrir) {
-            btnAbrir.addEventListener("click", reproducir);
-        }
-
-        document.addEventListener("pointerdown", function primerToque() {
-            if (audio.paused && audio.currentTime === 0) {
-                reproducir();
-            }
-            document.removeEventListener("pointerdown", primerToque);
-        }, { once: true });
-
-        actualizarTexto();
-    }
-
-    document.addEventListener("DOMContentLoaded", () => {
-        iniciarLluvia();
-        configurarMusica();
-    });
-})();
