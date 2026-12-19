@@ -1,6 +1,6 @@
 (function () {
     const ICONOS_LLUVIA = ["🎈", "🖤", "💜", "⚡", "💀", "✨", "🥂", "💖", "🔮", "🦋", "🕯️", "🌙"];
-    const MAX_ELEMENTOS = 110;
+    const MAX_ELEMENTOS = 240;
 
     function crearElementoLluvia(inicioEnMedio) {
         const actuales = document.querySelectorAll(".globo").length;
@@ -9,29 +9,34 @@
         const el = document.createElement("div");
         el.className = "globo";
         el.textContent = ICONOS_LLUVIA[Math.floor(Math.random() * ICONOS_LLUVIA.length)];
-        el.style.left = Math.random() * 96 + "vw";
-        el.style.fontSize = (16 + Math.random() * 20) + "px";
+        el.style.left = Math.random() * 97 + "vw";
+        el.style.fontSize = (15 + Math.random() * 21) + "px";
 
-        const opacidad = (0.45 + Math.random() * 0.5).toFixed(2);
-        const inicioVh = inicioEnMedio ? (2 + Math.random() * 94) : 104;
-        const duracion = 5.5 + Math.random() * 6.5;
+        const opacidad = (0.5 + Math.random() * 0.45).toFixed(2);
+        const inicioVh = inicioEnMedio ? (0 + Math.random() * 96) : 105;
+        // Más rápido (antes 5.5s - 12s)
+        const duracion = 2.4 + Math.random() * 3.1;
 
         el.style.setProperty("--opacidad", opacidad);
         el.style.setProperty("--inicio-y", inicioVh + "vh");
         el.style.animationDuration = duracion + "s";
 
         document.body.appendChild(el);
-        setTimeout(() => el.remove(), (duracion + 0.5) * 1000);
+        setTimeout(() => el.remove(), (duracion + 0.4) * 1000);
     }
 
     function iniciarLluvia() {
-        for (let i = 0; i < 85; i++) {
-            setTimeout(() => crearElementoLluvia(true), i * 18);
+        // Carga inicial fuerte desde el primer segundo
+        for (let i = 0; i < 160; i++) {
+            setTimeout(() => crearElementoLluvia(true), i * 6);
         }
+
+        // Ráfagas rápidas continuas
         setInterval(() => {
             crearElementoLluvia(false);
-            if (Math.random() < 0.6) crearElementoLluvia(false);
-        }, 140);
+            crearElementoLluvia(false);
+            if (Math.random() < 0.85) crearElementoLluvia(false);
+        }, 55);
     }
 
     function configurarMusica() {
@@ -67,7 +72,6 @@
             btnAbrir.addEventListener("click", reproducir);
         }
 
-        // Respaldo por si el navegador bloqueó el primer intento
         document.addEventListener("pointerdown", function primerToque() {
             if (audio.paused && audio.currentTime === 0) {
                 reproducir();
