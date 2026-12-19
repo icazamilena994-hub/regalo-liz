@@ -14,7 +14,7 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            overflow-x: hidden;
+            overflow: hidden;
             text-align: center;
             color: #f3e8ff;
         }
@@ -80,10 +80,11 @@
         }
         .globo {
             position: fixed;
-            bottom: -50px;
+            top: 0;
+            left: 0;
             font-size: 28px;
             pointer-events: none;
-            animation: subir linear forwards;
+            animation: subirDesdeVista linear forwards;
             z-index: 1;
         }
         .confeti-extra {
@@ -93,6 +94,19 @@
             pointer-events: none;
             animation: subir linear forwards;
             z-index: 10000;
+        }
+        @keyframes subirDesdeVista {
+            0% {
+                transform: translateY(var(--inicio-y, 75vh)) rotate(0deg);
+                opacity: 0;
+            }
+            15% {
+                opacity: var(--opacidad, 0.75);
+            }
+            100% {
+                transform: translateY(-15vh) rotate(240deg);
+                opacity: 0;
+            }
         }
         @keyframes subir {
             to {
@@ -131,34 +145,25 @@
 </head>
 <body>
 
-    <!-- PANTALLA 1 -->
     <div id="pantalla1" class="pantalla">
         <h1>Para Liz 💀💜</h1>
         <p class="texto-centrado">Tengo algo muy especial que decirte y una sorpresa preparada para ti y luca...</p>
         <button id="btn-abrir" type="button">Abrir sorpresa 🖤</button>
     </div>
 
-    <!-- PANTALLA 2: LA CARTA -->
     <div id="pantalla2" class="pantalla oculta">
         <h2>Gracias por ser mi hermana 💀✨</h2>
         <p>A veces me pongo a pensar en cómo empezó todo esto y me cuesta creer que hubo un tiempo en el que no estabas en mi vida. Al principio éramos casi nada, llegaste por Romeo, y mira cómo terminamos: quedándonos las dos, volviéndonos tan amigas y convirtiéndote en de lo más importante que tengo.</p>
-        
         <p>Nosotras pasamos momentos malos, de esos feos, y tú me salvaste de mil cosas. Me acuerdo de cada momento como si fuera hoy: la disco, el día que nos pusimos a hablar de verdad, y sobre todo el día que me fuiste a rescatar cuando ni éramos tan amigas todavía. Ese día la vida me demostró que no hace falta llevar la misma sangre ni ser familia de verdad para que alguien esté al lado tuyo.</p>
-        
         <p>Con los años, las risas interminables, los cafés, los días grises y esos ratos en los que el mundo pesa demasiado, te fuiste metiendo en cada rincón de mi historia. Entre charlas, locuras y nuestros tatuajes, nos volvimos inseparables. Eres la hermana que yo elegí, la que conoce mis sombras y se queda, la que no me juzga y la que siempre tiene un abrazo o un consejo listo.</p>
-        
         <p>Te agradezco cada cosa, sinceramente cada momento en el que me ayudaste porque eres una persona única. Qué suerte tan inmensa la mía de coincidir contigo. Espero de corazón que en tu vida siempre te vaya bien, porque te lo mereces todo.</p>
-        
         <p class="texto-centrado"><strong>Te quiero hoy, mañana y siempre. Gracias por ser mi hermana.</strong></p>
-        
         <button id="btn-sorpresas" type="button">Ver tus sorpresas 🎁</button>
     </div>
 
-    <!-- PANTALLA 3: LOS LINKS (AIRBNB Y ROMA) -->
     <div id="pantalla3" class="pantalla oculta">
         <h1>¡feliz viaje! 🥂💀</h1>
         <p class="texto-centrado">Porque te merces desconectar, reír y ser feliz. Aquí tienes lo que te prometí:</p>
-        
         <div class="botones-container">
             <a
                 href="https://es-l.airbnb.com/rooms/1423906370160553901"
@@ -174,7 +179,6 @@
         </div>
     </div>
 
-    <!-- CUADRO FLOTANTE DE BONUS -->
     <div id="modal-bonus" class="bonus-overlay">
         <div class="bonus-card">
             <h2>¡Bonus extra! ⛽🍽️</h2>
@@ -199,7 +203,6 @@
                 });
                 return;
             }
-
             const emojis = ["🎉", "💜", "✨", "🥂", "💀"];
             for (let i = 0; i < 22; i++) {
                 const pieza = document.createElement("div");
@@ -228,12 +231,9 @@
                 btnAbrir.addEventListener("click", function () {
                     p1.classList.add("oculta");
                     p2.classList.remove("oculta");
-                    if (audio) {
-                        audio.play().catch(function () {});
-                    }
+                    if (audio) audio.play().catch(function () {});
                 });
             }
-
             if (btnSorpresas) {
                 btnSorpresas.addEventListener("click", function () {
                     p2.classList.add("oculta");
@@ -241,25 +241,20 @@
                     lanzarConfeti(100);
                 });
             }
-
             if (btnBonus && modal) {
                 btnBonus.addEventListener("click", function () {
                     modal.classList.add("activa");
                     lanzarConfeti(80);
                 });
             }
-
             if (btnCerrarBonus && modal) {
                 btnCerrarBonus.addEventListener("click", function () {
                     modal.classList.remove("activa");
                 });
             }
-
             if (modal) {
                 modal.addEventListener("click", function (event) {
-                    if (event.target === modal) {
-                        modal.classList.remove("activa");
-                    }
+                    if (event.target === modal) modal.classList.remove("activa");
                 });
             }
         });
@@ -267,25 +262,29 @@
         (function iniciarFondoAnimado() {
             const fondoEmojis = ["💀", "💜", "🎈", "✨", "🥂", "🖤"];
 
-            function crearElementoFondo() {
+            function crearElementoFondo(inicioEnMedio) {
                 const el = document.createElement("div");
                 el.className = "globo";
                 el.textContent = fondoEmojis[Math.floor(Math.random() * fondoEmojis.length)];
                 el.style.left = Math.random() * 100 + "vw";
                 el.style.fontSize = (20 + Math.random() * 18) + "px";
-                el.style.opacity = (0.35 + Math.random() * 0.55).toFixed(2);
+
+                const opacidad = (0.4 + Math.random() * 0.5).toFixed(2);
+                const inicioVh = inicioEnMedio ? (15 + Math.random() * 75) : 102;
                 const duracion = 6 + Math.random() * 6;
+
+                el.style.setProperty("--opacidad", opacidad);
+                el.style.setProperty("--inicio-y", inicioVh + "vh");
                 el.style.animationDuration = duracion + "s";
-                el.style.zIndex = "1";
                 document.body.appendChild(el);
 
                 setTimeout(() => el.remove(), (duracion + 0.5) * 1000);
             }
 
-            for (let i = 0; i < 10; i++) {
-                setTimeout(crearElementoFondo, i * 350);
+            for (let i = 0; i < 18; i++) {
+                crearElementoFondo(true);
             }
-            setInterval(crearElementoFondo, 900);
+            setInterval(() => crearElementoFondo(false), 750);
         })();
     </script>
 </body>
